@@ -1,5 +1,6 @@
 package com.github.CaioRockS.estoque_api.dominio.usuario;
 
+import com.github.CaioRockS.estoque_api.common.exceptions.ValidationException;
 import com.github.CaioRockS.estoque_api.dominio.usuario.dto.UsuarioDetalhes;
 import com.github.CaioRockS.estoque_api.dominio.usuario.dto.UsuarioForm;
 import com.github.CaioRockS.estoque_api.dominio.usuario.mapper.UsuarioMapper;
@@ -18,7 +19,12 @@ public class UsuarioService {
     private UsuarioMapper mapper;
 
     public UsuarioDetalhes criar(UsuarioForm form){
-        validator.validar(form);
+        var result = validator.validar(form);
+
+        if(result.isInvalido()){
+            throw new ValidationException(result.getCampoInvalidos());
+        }
+
         UsuarioEntity entity = mapper.toEntity(form);
         repository.save(entity);
         return mapper.toDetalhes(entity);
